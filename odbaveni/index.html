@@ -106,7 +106,7 @@ select option{background:var(--bg);color:var(--ink)}
  <div class="flt"><label class="all"><input type="checkbox" id="all"><span id="allt">Vybrat vše v seznamu</span></label><span id="tf" class="tg" role="group" aria-label="Filtr podle tagu"></span></div>
  <div id="af" class="af" hidden><div role="group" aria-label="Doprava"><b>Doprava</b><span id="afc" class="tg"></span></div><div role="group" aria-label="Datum objednávky"><b>Datum</b><span id="afd" class="tg"></span><label>od <input type="date" id="fd1"></label><label>do <input type="date" id="fd2"></label></div><button class="lnk" data-a="afx" id="afx">Zrušit dopravu a datum</button></div>
  <div id="list"></div>
- <p class="smp">Produkty, SKU, EAN a ceny jsou z Hayashi.cz. Objednávky, zákazníci, adresy, pozice a zásoby jsou ukázkové.<button id="reset">Vrátit ukázku na začátek</button> <span id="ver">Verze 7 (17. 12. 2026)</span></p>
+ <p class="smp">Produkty, SKU, EAN a ceny jsou z Hayashi.cz. Objednávky, zákazníci, adresy, pozice a zásoby jsou ukázkové.<button id="reset">Vrátit ukázku na začátek</button> <span id="ver">Verze 8 (17. 12. 2026)</span></p>
 </main>
 
 <style>
@@ -163,7 +163,7 @@ html:has(body.pick){scroll-padding:76px 0 92px}@media(max-width:560px){html:has(
 .hit{animation:h .7s}@keyframes h{0%{background:#3ddc7a55}}
 dialog{border:0;border-radius:12px;padding:24px;width:min(520px,calc(100vw - 32px));max-height:85vh;overflow:auto;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#000a}dialog h2{margin:0 0 12px;font-size:25px;line-height:1.15}dialog h3{font-size:17px;margin:18px 0 4px}dialog ul{margin:0;padding:0;list-style:none}dialog li{padding:8px 0;border-top:1px solid var(--line)}dialog li small{display:block;color:var(--red);font-size:15px}
-dialog div{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:22px}
+dialog div.exq{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;margin:4px 0 0}.exq p{margin:0;line-height:1.45}.exq b{font-size:18px}.exq small{color:var(--soft);font-size:14px}.exq .ph{width:110px;height:110px}dialog .b{min-height:52px}dialog div{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:22px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:10px;display:flex;gap:10px;align-items:center;z-index:9;box-shadow:0 0 0 2px var(--bg)}
 #toast button{border:0;background:none;font-weight:700;text-decoration:underline;min-height:44px;padding:0 8px}
 @media(min-width:901px){.hd>div:first-child{flex:1}.act{flex-wrap:nowrap}.act .b{flex:none}}
@@ -527,7 +527,10 @@ function receiving(){
 }
 const qadv=i=>{clearTimeout(jt);const no=hn(),L=poL(cpo()),k=L.findIndex(l=>l.i===i),n=[...L.slice(k+1),...L.slice(0,k)].find(l=>l.f<l.need&&!l.sh);if(!n&&L.every(l=>l.f===l.need))setTimeout(SND.win,350);jt=setTimeout(()=>{if(hn()===no)jump(n?'q-'+n.i:'end')},800)};
 const qset=(i,n)=>{const x=V[i],C=cpo(),was=C.found[x.sku]||0,need=(C.it.find(y=>y[0]===x.sku)||[0,0])[1];n=Math.max(0,Math.min(9999,Math.round(n)||0));C.found[x.sku]=n;if(!n)delete C.found[x.sku];delete C.short[x.sku];said='';clearTimeout(jt);if(need&&n===need&&was!==n)qadv(+i);return need};
-const poScan=(x,t)=>{clearTimeout(jt);if(!x){fail('Neznámý kód',`${esc(String(t||'').slice(0,40))} není mezi testovacími produkty.`);return false}
+// zboží, které na PO není: nejdřív se zeptat; první tlačítko je Ignorovat, aby ho Enter z připojené čtečky nepřidal omylem
+const askEx=x=>{SND.over();const i=V.indexOf(x);$('dlg').innerHTML=`<h2 id="dh">Tohle zboží na ${hn()} není</h2><div class="exq">${pic(P[x.k],110)}<p><b>${P[x.k].n}</b>${x.v?` <span class="vr">${x.v}</span>`:''}<br>${x.sku}${x.ean?`<br><small>EAN ${x.ean}</small>`:''}</p></div><div><button class="b" data-a="exn" data-v="${i}" id="exn">Ignorovat</button><button class="b k" data-a="exa" data-v="${i}" id="exa">Přidat jako navíc</button></div>`;$('dlg').showModal()};
+const poScan=(x,t,yes)=>{clearTimeout(jt);if(!x){fail('Neznámý kód',`${esc(String(t||'').slice(0,40))} není mezi testovacími produkty.`);return false}
+ if(!yes&&!cpo().found[x.sku]&&!cpo().it.some(y=>y[0]===x.sku)){askEx(x);return false}
  const i=V.indexOf(x),n=(cpo().found[x.sku]||0)+1,need=qset(i,n);okay(need===0?`${x.nm}: není na ${hn()}, přebývá ${n}`:n>need?`${x.nm}: přebývá ${n-need}`:`${x.nm}: ${n} z ${need}`,n>need?'over':n===need?'full':'ok');
  if(n!==need)jump('q-'+i);else setTimeout(()=>$('q-'+i)?.scrollIntoView({block:'end'}));setTimeout(()=>$('q-'+i)?.classList.add('hit'));return true};
 function picking(){
@@ -627,7 +630,7 @@ const A={
   $('dlg').innerHTML=`<h2 id="dh">Dokončit kontrolu ${C.no}?</h2>${a.left?`<p>${pl(a.left,'položka ještě není zkontrolovaná','položky ještě nejsou zkontrolované','položek ještě není zkontrolovaných')}. Co teď nemá plný počet, bude vedené jako chybějící.</p>`:''}${m?`<h3>Chybí</h3><ul>${m}</ul>`:''}${o?`<h3>Přebývá</h3><ul>${o}</ul>`:''}${m||o?'':'<p>Všechno sedí.</p>'}<p>Na sklad ${WH[C.w]} se připíše ${ks(a.got)}.</p><div><button class="b" data-a="close" id="dc">Zpět ke kontrole</button><button class="b k" data-a="qdone" id="dd">Dokončit kontrolu</button></div>`;$('dlg').showModal()},
  qdone(){const b=snap(),C=cpo(),a=poSum(C);C.done=true;$('dlg').close();said='';one=false;toast(`${C.no} dokončeno, sklad ${WH[C.w]} +${a.got} ks`,b);scrollTo(0,0)},
  qcp(){const C=cpo(),L=poL(C),f=(t,g,n)=>{const a=L.filter(g);return a.length?`\n\n${t}:\n`+a.map(l=>`${n(l)}× ${l.x.nm} (${l.x.sku})`).join('\n'):''};navigator.clipboard.writeText(`${C.no}, kontrola zásilky`+f('Chybí',l=>l.f<l.need,l=>l.need-l.f)+f('Přebývá',l=>l.f>l.need,l=>l.f-l.need)).then(()=>toast('Rozdíly jsou zkopírované'),()=>toast('Kopírování prohlížeč nepovolil'))},
- nofx(){unsift()},nofa(v){flt='';poScan(V[v])},
+ nofx(){unsift()},nofa(v){flt='';poScan(V[v],'',true)},exa(v){$('dlg').close();poScan(V[v],'',true)},exn(v){$('dlg').close();said=esc(`Ignorováno: ${V[v].nm}`);clearTimeout(mt);mt=setTimeout(()=>{said='';strip(!$('cam').hidden)},3500)},
  untag(v,e){const b=snap();O(v).tags=O(v).tags.filter(t=>t!==e.dataset.t);toast(`Tag ${TG[e.dataset.t]} odebrán z #${v}`,b)},
  ship(){const b=snap(),n=S.sel.length;S.sel.forEach(x=>{O(x).s='shipped';drop(x)});S.sel=[];toast(`Shipped: ${obj(n)}`,b)},
  start(){const os=S.o.filter(o=>S.sel.includes(o.no)&&free(o)),d=new Date(),at=d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),nw=[];
