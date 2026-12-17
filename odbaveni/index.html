@@ -106,7 +106,7 @@ select option{background:var(--bg);color:var(--ink)}
  <div class="flt"><label class="all"><input type="checkbox" id="all"><span id="allt">Vybrat vše v seznamu</span></label><span id="tf" class="tg" role="group" aria-label="Filtr podle tagu"></span></div>
  <div id="af" class="af" hidden><div role="group" aria-label="Doprava"><b>Doprava</b><span id="afc" class="tg"></span></div><div role="group" aria-label="Datum objednávky"><b>Datum</b><span id="afd" class="tg"></span><label>od <input type="date" id="fd1"></label><label>do <input type="date" id="fd2"></label></div><button class="lnk" data-a="afx" id="afx">Zrušit dopravu a datum</button></div>
  <div id="list"></div>
- <p class="smp">Produkty, SKU, EAN a ceny jsou z Hayashi.cz. Objednávky, zákazníci, adresy, pozice a zásoby jsou ukázkové.<button id="reset">Vrátit ukázku na začátek</button> <span id="ver">Verze 6 (17. 12. 2026)</span></p>
+ <p class="smp">Produkty, SKU, EAN a ceny jsou z Hayashi.cz. Objednávky, zákazníci, adresy, pozice a zásoby jsou ukázkové.<button id="reset">Vrátit ukázku na začátek</button> <span id="ver">Verze 7 (17. 12. 2026)</span></p>
 </main>
 
 <style>
@@ -116,7 +116,7 @@ select option{background:var(--bg);color:var(--ink)}
 .kl{--k:var(--pl)}.ko{--k:var(--po)}nav #n4[aria-current]{background:var(--po)}
 .stk{position:sticky;top:0;z-index:4;background:var(--k);color:#fff;border-bottom:5px solid var(--c)}body.cam .stk{top:max(25dvh,170px)}.stk .w{display:flex;align-items:center;gap:4px 12px;min-height:54px}.stk button{display:grid;place-items:center;width:44px;height:44px;margin-left:-12px;border:0;background:none;color:#fff}.stk b{font-size:20px;font-weight:800;white-space:nowrap}.stk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stk em{margin-left:auto;font-style:normal;font-weight:800;font-size:18px}
 .bk{display:flex!important;align-items:center;gap:6px;margin:14px 0 -12px}.bk svg{width:18px;height:18px}
-.lst{background:var(--k);color:#fff;padding-block:24px 40px;min-height:calc(100vh - 65px);min-height:calc(100dvh - 65px)}.lst .tg{margin:16px 0 18px;gap:8px}.lst .chip{background:none;border-color:#ffffff59;color:#fff}.lst .chip[aria-pressed=true]{background:#fff;color:#17181c;border-color:#fff}.lst .chip b{font-weight:800}.lst .none{background:#ffffff12}
+.lst{background:var(--k);color:#fff;padding-block:24px 40px;min-height:calc(100vh - 65px);min-height:calc(100dvh - 65px)}.lst .tg{margin:16px 0 18px;gap:8px}.lst .chip{background:none;border-color:#ffffff59;color:#fff}.lst .chip[aria-pressed=true]{background:#fff;color:#17181c;border-color:#fff}.lst .tg:has(+.lw){margin-bottom:8px}.lst .lw{margin-top:0}.lst .chip.whc[aria-pressed=true]{background:var(--c);color:var(--t);border-color:#fff}.lst .chip b{font-weight:800}.lst .none{background:#ffffff12}
 .rw{display:grid;grid-template-columns:176px minmax(0,1fr) minmax(90px,240px) 132px;gap:2px 22px;align-items:center;margin-bottom:10px;padding:13px 18px;border:2px solid var(--c);border-left-width:12px;border-radius:10px;background:#ffffff0f;color:#fff;text-decoration:none;line-height:1.35}.rw:hover{background:#ffffff21}.rw b{display:block;font-size:20px;font-weight:800}.rw strong{display:block;font-weight:700;font-size:17px}.rw small{font-size:14px;color:#d5d7da}.rw.wS{--c:#b07ce8}
 .rw u{height:8px;border-radius:4px;background:#ffffff38;overflow:hidden;text-decoration:none}.rw u::after{content:"";display:block;height:100%;width:var(--p);background:#fff}.rw em{font-style:normal;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:flex-end;gap:7px;text-align:right;line-height:1.2}.rw em svg{width:22px;height:22px;stroke-width:3}.rw em i{display:block;font-style:normal;font-size:14px;font-weight:600}.rw.part em{color:#ffb3c6}.ko .rw.part em{color:#ffb4ae}.rw em .ov{color:#b9d4ff}
 .wt .sum td,.rt .sum td{}
@@ -411,7 +411,7 @@ const seed=()=>({o:[
  ['48198','14. 12. 13:28','Fight Club Orlice','shipped',[],[['w1',10],['w2',10]],'Doručit na recepci.'],
  ['48199','15. 12. 8:10','Jan Machač','shipped',['brno'],[['b2',1]],'']
  ].map(([no,at,who,s,tags,items,note])=>({no,at:rel(at),who,s,tags,items,note,got:no==='48204'?{w2:2}:s==='shipped'?Object.fromEntries(items):{}})),
- sel:[],more:[],loc:{},pv:{},pq:'',pl:'',cr:[],wh:'',f1:'',f2:'',af:false,tab:'all',tag:'',open:['48209'],q:'',seq:1043,fl:{pl:'all',po:'all'},po:[
+ sel:[],more:[],loc:{},pv:{},pq:'',pl:'',cr:[],wh:'',f1:'',f2:'',af:false,tab:'all',tag:'',open:['48209'],q:'',seq:1043,fl:{pl:'all',po:'all'},lw:'',po:[
   {no:'PO-2071',w:'M',sup:'Dodavatel Orient',at:rel('17. 12. 7:50'),it:[['FBG-007-BRD-12',3],['61367004',4],['308413002',5],['FGWN-001BG-S/M',2]],found:window.LV?{}:{'FBG-007-BRD-12':3,'308413002':2},short:{}},
   {no:'PO-2070',w:'B',sup:'Dodavatel Sever',at:rel('16. 12. 13:10'),it:[['VSPEP-01',2],['BBFX-BG-150',2],['FBBFTNS-0212-120',1]],found:{},short:{}},
   {no:'PO-2069',w:'S',sup:'Dodavatel Orient',at:rel('15. 12. 10:25'),done:true,old:true,it:[['FSG-004-TRP-0212-M',12],['FSG-004-TRP-0212-L',10],['611520004',6],['42736009',15]],found:{'FSG-004-TRP-0212-M':12,'FSG-004-TRP-0212-L':8,'611520004':7,'42736009':15,'FSG-004-TRP-0212-XL':2},short:{}},
@@ -500,8 +500,9 @@ const FLT={all:'Vše',wait:'Čekající',part:'Neúplné',done:'Dokončené'};
 // souhrn pro picking list i nákupní objednávku
 const sum=l=>{if(l.by){const[f,n]=tot(l);return{f,n,over:0,st:!l.done?'wait':f<n?'part':'done'}}const a=poSum(l);return{f:a.ok,n:a.ord,over:a.over,st:!l.done?'wait':a.miss?'part':'done'}};
 function index(k){
- const po=k==='po',all=(po?[...S.po]:[...S.lists]).sort((a,b)=>!!a.done-!!b.done||(a.no<b.no?1:-1)),st=all.map(l=>[l,sum(l)]),L=st.filter(([,x])=>S.fl[k]==='all'||x.st===S.fl[k]);
+ const po=k==='po',all=(po?[...S.po]:[...S.lists]).sort((a,b)=>!!a.done-!!b.done||(a.no<b.no?1:-1)),sa=all.map(l=>[l,sum(l)]),st=sa.filter(([l])=>!S.lw||l.w===S.lw),sf=([,x])=>S.fl[k]==='all'||x.st===S.fl[k],L=st.filter(sf);
  $(po?'v4':'v2').innerHTML=`<div class="lst k${po?'o':'l'}"><div class="w"><div class="top"><h1>${po?'Naskladnění':'Picking listy'}</h1>${FI(po?'Číslo PO, dodavatel, produkt':'Číslo PL, objednávka, produkt','Hledat v seznamu')}</div><div class="tg" role="group" aria-label="Filtr">${Object.entries(FLT).map(([f,t])=>`<button class="chip" id="fl-${k}-${f}" data-a="fl" data-v="${k}" data-t="${f}" aria-pressed="${S.fl[k]===f}">${t} <b>${f==='all'?st.length:st.filter(([,x])=>x.st===f).length}</b></button>`).join('')}</div>
+ <div class="tg lw" role="group" aria-label="Sklad">${Object.entries(WH).map(([w,t])=>`<button class="chip whc w${w}" id="lw-${w}" data-a="lw" data-v="${w}" aria-pressed="${S.lw===w}"><i></i>${t} <em>${sa.filter(y=>y[0].w===w&&sf(y)).length}</em></button>`).join('')}</div>
  ${L.map(([l,x])=>{const c=l.by?new Set(l.by.map(b=>b[0])).size:0;return `<a class="rw w${l.w} ${x.st}" id="pl-${l.no}" href="#${l.no}" data-s="${esc([l.no,WH[l.w],l.at,l.sup||'',...(l.by?l.by.flatMap(([n,i])=>['#'+n,O(n).who,vs(ofSku(P[i].sku))]):poL(l).map(y=>vs(y.x)))].join(' '))}" data-e="${(l.by?l.by.map(b=>P[b[1]].ean):poL(l).map(y=>y.x.ean)).join(' ')}"><div><b>${l.no}</b><small>${l.at}</small></div><div><strong>${WH[l.w]}</strong><small>${po?l.sup+', '+pl(l.it.length,'položka','položky','položek'):obj(c)}</small></div><u style="--p:${x.n?x.f/x.n*100:0}%"></u><em>${x.st==='wait'?`${x.f}/${x.n}`:`${ic(x.st==='part'?'missing':'shipped')}<span>${x.f}/${x.n}${x.st==='part'?`<i>chybí ${x.n-x.f} ks</i>`:''}${x.over?`<i class="ov">přebývá ${x.over} ks</i>`:''}</span>`}</em></a>`}).join('')||`<div class="none"><p>${all.length?'V tomhle filtru nic není.':po?'Žádná objednávka k naskladnění.':'V přehledu zaškrtněte objednávky a vytvořte picking list. Každý sklad dostane svůj.'}</p>${!all.length&&!po?'<button class="b" id="go1" data-a="ready">Vybrat všechny Ready to ship</button>':''}</div>`}${NOF}</div></div>`;
  $('dock').hidden=true;
 }
@@ -631,8 +632,8 @@ const A={
  ship(){const b=snap(),n=S.sel.length;S.sel.forEach(x=>{O(x).s='shipped';drop(x)});S.sel=[];toast(`Shipped: ${obj(n)}`,b)},
  start(){const os=S.o.filter(o=>S.sel.includes(o.no)&&free(o)),d=new Date(),at=d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),nw=[];
   for(const w of WK()){const by=os.flatMap(o=>need(o,w).map(([i,q])=>[o.no,i,q]));if(by.length)nw.push({no:'PL-'+S.seq++,w,at,by,found:{},short:{}})}
-  if(!nw.length)return;S.lists=[...openL(),...nw,...S.lists.filter(l=>l.done)];S.sel=[];go(nw.length>1?'#picking':'#'+nw[0].no);toast('Vytvořeno: '+nw.map(l=>l.no+' '+WH[l.w]).join(', '))},
- openl(v){said='';go('#'+v)},tolist(v){said='';go(v)},fl(v,e){S.fl[v]=e.dataset.t},
+  if(!nw.length)return;S.lists=[...openL(),...nw,...S.lists.filter(l=>l.done)];S.sel=[];S.lw='';S.fl.pl='all';go(nw.length>1?'#picking':'#'+nw[0].no);toast('Vytvořeno: '+nw.map(l=>l.no+' '+WH[l.w]).join(', '))},
+ openl(v){said='';go('#'+v)},tolist(v){said='';go(v)},fl(v,e){S.fl[v]=e.dataset.t},lw(v){S.lw=S.lw===v?'':v},
  ready(){S.wh='';S.cr=[];S.f1=S.f2='';S.tab='ready';S.tag='';S.pl='';S.q=$('q').value='';S.sel=S.o.filter(o=>o.s==='ready'&&free(o)).map(o=>o.no);go('#objednavky')},
  inc(v){clearTimeout(jt);said='';set(v,(cur().found[v]||0)+1);if(isFull(v))adv(v)},dec(v){clearTimeout(jt);said='';set(v,(cur().found[v]||0)-1)},full(v){said='';set(v,1e9);adv(v)},
  short(v){clearTimeout(jt);said='';const c=cur().short;if(c[v])delete c[v];else{c[v]=true;adv(v)}},
@@ -665,7 +666,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='ntf'
  flt='';cpo()?poScan(x,q):scanned(pOf(q),q);draw();$('sc')?.focus({preventScroll:true})});
 $('reset').addEventListener('click',()=>{S=seed();ed=nt=back=null;$('q').value=$('pq').value='';draw();toast('Ukázka je zpět na začátku')});
 addEventListener('hashchange',()=>{one=ps=pcam=false;ed=nt=null;flt='';said='';const b=!keep&&back;keep=false;if(b){back=null;S.pq=$('pq').value=''}draw();scrollTo(0,0);if(b&&b.h===location.hash)setTimeout(()=>$(b.id)?.scrollIntoView({block:'center'}))});
-const start=d=>{try{S=d?.S||JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S?.lists){const c=S?.cam;S=seed();if(c!==undefined)S.cam=c}S.lists.forEach(l=>l.at=l.at.replace('dnes','17. 12.').replace('včera','16. 12.'));S.loc??={};S.pv??={};S.pq??='';S.pl??='';S.cr??=[];S.wh??='';S.fl??={pl:'all',po:'all'};S.po??=seed().po;S.f1??='';S.f2??='';S.af??=false;if(S.tag==='free')S.tag='';$('pq').value=S.pq;$('q').value=S.q;draw()};
+const start=d=>{try{S=d?.S||JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S?.lists){const c=S?.cam;S=seed();if(c!==undefined)S.cam=c}S.lists.forEach(l=>l.at=l.at.replace('dnes','17. 12.').replace('včera','16. 12.'));S.loc??={};S.pv??={};S.pq??='';S.pl??='';S.cr??=[];S.wh??='';S.lw??='';S.fl??={pl:'all',po:'all'};S.po??=seed().po;S.f1??='';S.f2??='';S.af??=false;if(S.tag==='free')S.tag='';$('pq').value=S.pq;$('q').value=S.q;draw()};
 const h=window.claude?.hot;h?.snapshot?.(()=>({S}));h?.ready?h.ready(start):start(h?.data);
 }</script>
 <style>
