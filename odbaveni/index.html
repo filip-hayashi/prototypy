@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <title>Odbavení objednávek</title>
-<meta name="claude:search" content="Klikací prototyp skladové aplikace pro odbavení objednávek e-shopu. Přehled objednávek se stavy, tagy, poznámkami a výběrem, a picking s pozicí, SKU, počtem k vyzvednutí, skladovou zásobou a tlačítky plus a minus. Nahoře je skrývatelný pruh s ukázkou skenování EAN fotoaparátem. Světlý vzhled, každá objednávka i položka je samostatná karta, každý sklad má vlastní picking list a barvu. Picking list, fulfilment, WMS.">
+<meta name="claude:search" content="Klikací prototyp skladové aplikace pro odbavení objednávek e-shopu. Přehled objednávek se stavy, tagy, poznámkami a výběrem, a picking s pozicí, SKU, počtem k vyzvednutí, skladovou zásobou a tlačítky plus a minus. Nahoře je skrývatelný pruh s ukázkou skenování EAN fotoaparátem. Světlý vzhled, každá objednávka i položka je samostatná karta, každý sklad má vlastní picking list a barvu. Záložka Produkty ukazuje varianty, zásoby a rezervace po skladech a umožňuje upravit pozice. Picking list, fulfilment, WMS.">
 <meta name="robots" content="noindex"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light;--page:#ebebe8;--bg:#fff;--ink:#17181c;--soft:#5b5d63;--panel:#f2f2f0;--line:#d9d9d5;--red:#a8124a;--redbg:#f9c3d6;--plate:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif}
@@ -31,7 +31,7 @@ nav a[aria-current]{background:var(--ink);color:var(--bg)}
 nav span{font-weight:400;opacity:.75}
 @media(max-width:600px){header b{width:100%}nav{width:100%}nav a{flex:1;justify-content:center;padding:0 8px}}
 </style>
-<header><div class="w"><b>Odbavení objednávek</b><nav aria-label="Obrazovky"><a href="#objednavky" id="n1">Objednávky</a><a href="#picking" id="n2">Picking <span id="n2c"></span></a></nav></div></header>
+<header><div class="w"><b>Odbavení objednávek</b><nav aria-label="Obrazovky"><a href="#objednavky" id="n1">Objednávky</a><a href="#picking" id="n2">Picking <span id="n2c"></span></a><a href="#produkty" id="n3">Produkty</a></nav></div></header>
 
 <style>
 main{padding-block:24px 130px}
@@ -96,7 +96,7 @@ select option{background:var(--bg);color:var(--ink)}
  <div class="tabs" id="tabs" role="group" aria-label="Stav objednávky"></div>
  <div class="flt"><label class="all"><input type="checkbox" id="all"><span id="allt">Vybrat vše v seznamu</span></label><span id="tf" class="tg" role="group" aria-label="Filtr podle tagu"></span></div>
  <div id="list"></div>
- <p class="smp">Produkty, SKU, EAN a ceny jsou z Hayashi.cz. Objednávky, zákazníci, adresy, pozice a zásoby jsou ukázkové.<button id="reset">Vrátit ukázku na začátek</button> <span id="ver">Verze 1 (17. 12. 2026)</span></p>
+ <p class="smp">Produkty, SKU, EAN a ceny jsou z Hayashi.cz. Objednávky, zákazníci, adresy, pozice a zásoby jsou ukázkové.<button id="reset">Vrátit ukázku na začátek</button> <span id="ver">Verze 2 (17. 12. 2026)</span></p>
 </main>
 
 <style>
@@ -138,7 +138,7 @@ select option{background:var(--bg);color:var(--ink)}
 #flash{position:fixed;inset:0;z-index:20;pointer-events:none;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;background:#d0101bf5;color:#fff;text-align:center;font-size:20px;font-weight:600;line-height:1.3;animation:fl 1.3s forwards}#flash svg{width:92px;height:92px;stroke-width:3}#flash b{font-size:32px;font-weight:800;line-height:1.1}
 @keyframes fl{0%{opacity:0}12%,70%{opacity:1}100%{opacity:0}}
 body{overflow-anchor:none}#dock.pd .b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}#dock.pd .b[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#dock.pd p{line-height:1.25}#dock .sh1{display:none}#dock.pd.pd p{width:auto}#dock.pd.pd .b{flex:none}
-@media(max-width:560px){#dock.pd p{width:auto;order:0;font-size:18px;font-weight:800}#dock.pd .lg{display:none}#dock.pd .sh1{display:inline}#dock.pd.pd.say p{width:100%;font-size:15px;font-weight:600}#dock.pd.pd .b{flex:1 1 0}}
+@media(max-width:560px){#dock.pd p{width:auto;order:0;font-size:18px;font-weight:800}#dock.pd .lg{display:none}#dock.pd p:has(.sh1:empty){display:none}#dock.pd .sh1{display:inline}#dock.pd.pd.say p{width:100%;font-size:15px;font-weight:600}#dock.pd.pd .b{flex:1 1 0}}
 html:has(body.pick){scroll-padding:16px 0 92px}@media(max-width:560px){html:has(body.pick.say){scroll-padding-bottom:128px}}body.pick #toast{bottom:88px}
 .hit{animation:h .7s}@keyframes h{0%{background:#3ddc7a55}}
 dialog{border:0;border-radius:12px;padding:24px;width:min(520px,calc(100vw - 32px));max-height:85vh;overflow:auto;background:var(--bg);color:var(--ink)}
@@ -151,6 +151,21 @@ dialog div{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-
 @media(max-width:560px){.pk{grid-template-columns:140px minmax(0,1fr);gap:0 14px;padding-right:14px}.pk .ph{grid-row:1;min-height:210px}.pk h3{font-size:18px}.pk .inf{padding-block:14px 10px}.pl{font-size:25px;gap:6px}.pl span{padding:5px 7px 2px}.lk{flex-direction:column;align-items:flex-start}.pk .need{grid-column:1;grid-row:2;align-self:start;margin:0;padding:16px 0 12px 14px}.pk .need b{font-size:42px;height:62px}.fnd{grid-column:2;grid-row:2;padding:16px 0 14px;border:0}.pk::after{content:"";grid-column:1/-1;grid-row:2;align-self:start;height:1px;background:var(--line);margin-right:-14px}.act form{flex:1 1 100%;order:3}.act .b{flex:1}}
 </style>
 <main id="v2" hidden></main>
+<style>
+.prh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;min-height:44px;margin:14px 0 8px;color:var(--soft)}.lnk{border:0;background:none;padding:0;min-height:44px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.pr{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 22px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 3px #0000000f;padding-right:20px}
+.pr>.ph{width:100%;height:100%;border-radius:0;background:#f5f5f3;grid-row:1/4}.pr .inf{padding-top:16px}.pr h3{margin:0;font-size:20px;line-height:1.25}.pr .sku{margin:3px 0 0}.pr .sku small{color:var(--soft);font-size:14px}
+.vs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.vs button{display:flex;align-items:baseline;gap:7px;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-weight:700;line-height:1.5}.vs small{font-size:14px;font-weight:400;color:var(--soft)}.vs .out{color:var(--soft);font-weight:400}.vs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.vs [aria-pressed=true] small{color:inherit;opacity:.75}
+.wt{width:100%;border-collapse:collapse;margin:6px 0 12px}.wt th{font-size:14px;font-weight:400;color:var(--soft);text-align:right;padding:6px 10px 6px 0}.wt th:first-child,.wt th:last-child{text-align:left}.wt tbody td{border-top:1px solid var(--line);padding:8px 10px 8px 0;text-align:right;font-size:18px}.wt tbody td:first-child{text-align:left;font-size:16px;font-weight:600;white-space:nowrap}.wt td:first-child i{display:inline-block;width:12px;height:22px;border-radius:3px;background:var(--c);vertical-align:-5px;margin-right:9px;box-shadow:inset 0 0 0 1px #0003}
+.wt td.av{font-weight:800;font-size:20px}.wt td.neg{color:var(--red)}.wt td.po,.wt th:last-child{padding-left:22px}.wt td.po{text-align:left;width:46%}.wt .pl{margin:0;font-size:22px;align-items:center}.wt .pl span{padding:4px 7px 1px}.wt .pl .lnk,.np{font:600 15px "Sofia Sans",system-ui,sans-serif}.np{border:0!important;padding:0!important;color:var(--soft)}.wt .pl .lnk{margin-left:6px}
+.wt .sum td{border-top:2px solid var(--ink);font-weight:700}
+.wt .edr td{background:var(--panel);border-top:0;text-align:left;padding:14px}.edb{display:grid;gap:12px;font-size:16px}.edb .pl button{display:flex;align-items:center;gap:8px;min-height:44px;border:2px solid currentColor;border-radius:8px;background:var(--bg);padding:3px 8px 0 11px;font:800 26px/1 var(--plate)}.edb .pl svg{width:18px;height:18px;margin-top:-3px}.edb form,.edb .row{display:flex;flex-wrap:wrap;gap:10px}.edb form input{flex:1 1 160px;height:48px;padding:0 14px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);text-transform:uppercase}.edb form input::placeholder{text-transform:none}.edb .b{min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
+#cam .lab.qr{width:auto;padding:9px 12px 6px}#cam .lab.qr svg{width:clamp(84px,14dvh,120px);height:auto}
+select.chip{appearance:none;padding-right:30px;max-width:100%;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b5d63' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 9px center/15px no-repeat}select.chip.on{background-color:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:700px){.pr{grid-template-columns:112px minmax(0,1fr);gap:0 14px;padding-right:14px}.pr>.ph{grid-row:1;height:auto;min-height:112px;align-self:stretch}.pr .inf{padding-block:13px}.pr h3{font-size:18px}.pr .vs,.pr .wt{grid-column:1/-1;margin-left:14px;width:auto}.vs{border-top:1px solid var(--line);padding-top:12px;margin-top:0}.wt,.wt thead,.wt tbody{display:block}.wt tr{display:grid;grid-template-columns:minmax(0,1fr) 60px 70px 78px}.wt th:last-child{display:none}.wt th{padding-right:0;font-size:13px}.wt tbody td{padding-right:0}.wt td.po{grid-column:1/-1;border:0;width:auto;padding:0 0 6px 21px}.wt .pl{min-height:44px}.wt .po .pl:empty{display:none}.wt .sum td.po{display:none}.wt .edr{display:block}.wt .edr td{display:block;border-radius:8px;margin-bottom:10px}}
+@media(max-width:600px){nav a{font-size:16px}}
+</style>
+<main class="w" id="v3" hidden><div class="top"><h1>Produkty</h1><input class="srch" id="pq" type="search" placeholder="Název, SKU, EAN nebo pozice" aria-label="Hledat produkt" autocomplete="off"></div><div id="plist"></div></main>
 
 <style>
 #cam{position:fixed;inset:0 0 auto;height:25vh;height:25dvh;min-height:170px;z-index:6;overflow:hidden;background:#b58a5b;box-shadow:0 2px 14px #0000004d}
@@ -227,10 +242,13 @@ const L={note:'',torch:false,lit:false,zoom:ls.get('zoom',1),lenses:0,focus:fals
 const ui=t=>{if(t!==undefined)L.note=t;L.onUi?.()};
 const v=$('vid');
 // ---------- dekodéry ve vláknech ----------
+// ean: picking, prod: hledání produktu nebo pozice, pos: jen kód pozice
+const MODE={ean:{formats:['EAN13','EAN8','UPCA','UPCE','Code128'],kinds:7},prod:{formats:['EAN13','EAN8','UPCA','UPCE','Code128','QRCode','DataMatrix'],kinds:7},pos:{formats:['QRCode','DataMatrix','Code128'],kinds:2}};
+let md='ean',minId=0;L.mode=m=>{if(m===md)return;md=m;minId=fid;H.clear();cur='';W?.forEach(o=>o.w.postMessage({opt:MODE[m]}))};
 let W=null,rdy=0,fid=0;const cores=navigator.hardwareConcurrency||4;
 L.init=()=>{if(W)return;const u=URL.createObjectURL(new Blob([$('zxjs').textContent+'\n'+$('wjs').textContent],{type:'text/javascript'})),bin={plain:b64(B64.core),simd:b64(B64.simd),zx:b64(B64.zx)};
  W=(cores>=6?['fast','deep','deep']:['fast','deep']).map(role=>{const w=new Worker(u),o={w,role,busy:true};
-  w.onmessage=e=>{const d=e.data;if(d.ready){w.postMessage({opt:{formats:['EAN13','EAN8','UPCA','UPCE','Code128'],kinds:1|6}});o.busy=false;rdy++;return}if(d.err&&d.id==null){ui('Dekodér se nepodařilo spustit: '+d.err);return}o.busy=false;take(d)};
+  w.onmessage=e=>{const d=e.data;if(d.ready){w.postMessage({opt:MODE[md]});o.busy=false;rdy++;return}if(d.err&&d.id==null){ui('Dekodér se nepodařilo spustit: '+d.err);return}o.busy=false;take(d)};
   w.onerror=e=>ui('Chyba dekodéru: '+e.message);w.postMessage({init:1,role,...bin});return o})};
 // ---------- hlasování mezi snímky ----------
 const nz=s=>s.replace(/^0+(?=.)/,'');let cat=new Set();L.catalog=a=>cat=new Set(a.map(nz));
@@ -239,14 +257,14 @@ const norm=(t,f)=>(f==='UPCA'||f==='UPC-A')&&t.length===12?'0'+t:t,gs1=t=>/^\d{1
 // v záběru může být víc kódů vedle sebe, platí jen ten uprostřed
 const mid=p=>{if(!p?.length)return true;const x=p.reduce((a,q)=>a+q[0],0)/p.length/cv.width,y=p.reduce((a,q)=>a+q[1],0)/p.length/cv.height;return Math.abs(x-.5)<.3&&Math.abs(y-.5)<.34};
 function score(d){const w=new Map(),add=(t,f,p,z)=>{let o=w.get(t);if(!o)w.set(t,o={p:0,f,z:0});o.p+=p;if(z)o.z=1};
- for(const r of d.zx){if(!mid(r.p))continue;const t=norm(r.t,r.f);if(r.f==='Code128'&&!/^\d{13}$/.test(t))continue;const key=d.id+t;if(seenZ.has(key))continue;seenZ.add(key);if(seenZ.size>60)seenZ.delete(seenZ.values().next().value);const fine=r.m<2.6;add(t,r.f,fine?0:1,fine)}
+ for(const r of d.zx){if(!mid(r.p))continue;const t=norm(r.t,r.f);if(/QR|Matrix/.test(r.f)){add(t,r.f,2);continue}if(r.f==='Code128'&&md!=='pos'&&!/^\d{13}$/.test(t))continue;const key=d.id+t;if(seenZ.has(key))continue;seenZ.add(key);if(seenZ.size>60)seenZ.delete(seenZ.values().next().value);const fine=r.m<2.6;add(t,r.f,fine?0:1,fine)}
  for(const c of d.core){if(!mid(c.p))continue;const inC=cat.has(nz(c.t));let p=c.m>=50&&c.r2>=.93?(c.t.length>=8?2:1):c.m>=12&&c.r2>=.9?.75:c.t.length===13&&c.m>=25&&c.r2>=.82?.65:c.m>=3&&c.r2>=.86?.34:0;
-  if(c.f==='Code128'){if(!/^\d{13}$/.test(c.t))continue;if(!gs1(c.t))p*=.5;else if(c.m>=20&&c.r2>=.9)p=2;else if(c.m>=8&&c.r2>=.86)p=Math.max(p,.75)}
-  if(inC&&c.m>=3&&c.r2>=.82)p=2;else if(!inC&&c.m<50)p*=.4;if(p)add(c.t,c.f,p)}
+  if(c.f==='Code128'&&md!=='pos'){if(!/^\d{13}$/.test(c.t))continue;if(!gs1(c.t))p*=.5;else if(c.m>=20&&c.r2>=.9)p=2;else if(c.m>=8&&c.r2>=.86)p=Math.max(p,.75)}
+  if(inC&&c.m>=3&&c.r2>=.82)p=2;else if(md!=='pos'&&!inC&&c.m<50)p*=.4;if(p)add(c.t,c.f,p)}
  for(const[t,o]of w)if(o.z&&(H.get(t)?.p>0||o.p>0))o.p+=.5;
  for(const[t,o]of w)if(cat.has(nz(t)))o.p=Math.max(o.p,2);return w}
 function best(){const a=[...H].sort((x,y)=>y[1].p-x[1].p);return a[0]&&a[0][1].p>=1.8&&a[0][1].p>=(a[1]?.[1].p||0)+1?a[0]:null}
-function take(d){if(!stream)return;if(d.role==='fast')lum(d.lum);const now=performance.now(),k=Math.exp(-(now-lastT)/900);lastT=now;for(const[t,o]of H){o.p*=k;if(o.p<.05)H.delete(t)}
+function take(d){if(!stream||d.id<=minId)return;if(d.role==='fast')lum(d.lum);const now=performance.now(),k=Math.exp(-(now-lastT)/900);lastT=now;for(const[t,o]of H){o.p*=k;if(o.p<.05)H.delete(t)}
  const here=score(d);for(const[t,o]of here){if(!o.p)continue;const h=H.get(t)||{p:0};h.p=Math.min(5,h.p+o.p);h.f=o.f;H.set(t,h)}
  const b=best();if(!b||L.paused)return;const[t]=b;if(!here.has(t))return;
  if(t===cur&&now-curSeen<1000){curSeen=now;return} // tentýž kus, pořád před kamerou
@@ -336,9 +354,22 @@ const D={48201:['Nádražní 412','702 00 Ostrava','dpd'],48204:['Lipová 14','5
 const kc=o=>new Intl.NumberFormat('cs-CZ').format(o.items.reduce((a,[i,q])=>a+PR[i]*q,0))+'\u00a0Kč';
 // další pozice téhož produktu, počty na pozicích neznáme
 const POS={w2:['A-01-3','A-07-2'],g1:['C-03-2','C-09-1'],w1:['A-01-2','A-06-1','A-06-2'],p2:['F-01-2','F-04-1'],s2:['D-01-4','D-03-2']};
-for(const k in P)P[k].pos=POS[k]||[P[k].loc];
+let S;
 const WH={M:'Mototechna',S:'Seydlerova',B:'Brno'},ZN={A:'bandáže a drobnosti',B:'pásky',C:'rukavice',D:'chrániče',E:'přilby a oblečení',F:'pytle'};
 for(const k in P)P[k].w={D:'S',E:'S',F:'B'}[P[k].loc[0]]||'M';
+const VD={t1:'XS~42736006~8596074010165;S~42736007~8596074010172;M~42736008~8596074010189;L~42736009~8596074010196;XL~42736010~8596074010202;XXL~42736011~8596074010219',e1:'S~50256007~8596074013463;M~50256008~8596074013470;L~50256009~8596074013487;XL~50256010~8596074013494;XXL~50256011~8596074013500',s2:'XS~56996006~8596074016211;S~56996007~8596074016228;M~56996008~8596074016235;L~56996009~8596074016242;XL~56996010~8596074016259',b2:'150 cm~308613001~8596074004362;180 cm~308613002~8596074004379;220 cm~308613003~8596074004386;240 cm~308613004~8596074004393;260 cm~308613005~8596074004409;280 cm~308613006~8596074004416;300 cm~308613007~8596074004423;320 cm~308613008~2002988901742;330 cm~308613009~8596074004430',b1:'150 cm~308413001~8596074004287;180 cm~308413002~8596074004294;220 cm~308413003~8596074004300;240 cm~308413004~8596074004317;260 cm~308413005~8596074004324;280 cm~308413006~8596074004331;300 cm~308413007~8596074004348;330 cm~308413009~8596074004355',h1:'S/M~611520004~8596074017362;M/L~611520006~8596074017379;L/XL~611520008~8596074017386',g2:'8 oz~61367002~8596074017690;10 oz~61367003~8596074017706;12 oz~61367004~8596074017713;14 oz~61367005~8596074017720;16 oz~61367006~8596074020409;18 oz~61367007~',w3:'XS~FGWN-001BG-XS~1234511111453;S/M~FGWN-001BG-S/M~1234511111460;L/XL~FGWN-001BG-L/XL~1234511111477',p3:'~VSPEP-01~8596074025206',g3:'8 oz~FBG-007-BRD-8~;10 oz~FBG-007-BRD-10~8596074023578;12 oz~FBG-007-BRD-12~8596074023585;14 oz~FBG-007-BRD-14~8596074023592;16 oz~FBG-007-BRD-16~8596074023608',m1:'~JE3033-4~8596074027675',p1:'150 cm~BBFX-BG-150~8596074026241;180 cm~BBFX-BG-180~8596074026234',p2:'120 cm~FBBFTNS-0212-120~8596074028603;150 cm~FBBFTNS-0212-150~8596074028610',w1:'2,5 m~290110001~8596074001781;3,5 m~290110002~8596074001798;5 m~290110004~8596074001804',w2:'2,5 m~290010001~8596074001729;3,5 m~290010002~8596074001736;5 m~290010004~8596074001743',s1:'XS~FSG-004-TRP-0212-XS~8596074030743;S~FSG-004-TRP-0212-S~8596074030750;M~FSG-004-TRP-0212-M~8596074030767;L~FSG-004-TRP-0212-L~8596074030774;XL~FSG-004-TRP-0212-XL~8596074030781',g1:'6 oz~1376APU-OTL-0212-6~8596074031047;8 oz~1376APU-OTL-0212-8~8596074031054;10 oz~1376APU-OTL-0212-10~8596074031061;12 oz~1376APU-OTL-0212-12~8596074031078;14 oz~1376APU-OTL-0212-14~8596074031085;16 oz~1376APU-OTL-0212-16~8596074031894'};
+// všechny varianty; zásoby a pozice jsou ukázkové
+const V=[],hs=t=>[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),LOC0={},OLD=['48196','48198','48199'];
+for(const k in VD)VD[k].split(';').forEach((x,ix)=>{const[v,sku,ean]=x.split('~'),p=P[k],main=p.sku===sku,h=hs(sku),b={M:0,S:0,B:0};
+ b[p.w]=main?p.stock:h%23;if(p.stock>1)for(const w in b)if(w!==p.w&&(h>>>(w.charCodeAt(0)%5))%3===0)b[w]=1+(h>>>3)%6;
+ V.push({sku,ean,v,k,main,b,nm:p.n+(v?', '+v:'')});
+ for(const w in b)LOC0[sku+'|'+w]=w===p.w?(main?POS[k]||[p.loc]:b[w]?[p.loc.slice(0,5)+(1+(ix+3)%6)]:[]):b[w]?[p.loc[0]+'-'+String(1+h%9).padStart(2,'0')+'-'+(1+h%4)]:[]});
+const posOf=(sku,w)=>(S&&S.loc[sku+'|'+w])||LOC0[sku+'|'+w],ofSku=t=>V.find(x=>x.sku===t);
+// rezervace: kusy v neodeslaných objednávkách; odesláním se zásoba sníží
+const sumO=(f,sku)=>S?S.o.filter(f).reduce((a,o)=>a+o.items.reduce((c,[i,q])=>c+(P[i].sku===sku?q:0),0),0):0;
+const stk=(x,w)=>{const m=x.main&&P[x.k].w===w,on=x.b[w]-(m?sumO(o=>o.s==='shipped'&&!OLD.includes(o.no),x.sku):0),re=m?sumO(o=>o.s!=='shipped',x.sku):0;return[on,re,on-re]};
+for(const k in P){const p=P[k],x=ofSku(p.sku);Object.defineProperties(p,{pos:{get(){return posOf(p.sku,p.w)}},loc:{get(){return p.pos[0]||''}},stock:{get(){return stk(x,p.w)[0]}}})}
+const byCode=t=>{const k=String(t).trim().toLowerCase(),z=k.replace(/^0+/,'');return V.find(x=>x.ean&&x.ean.replace(/^0+/,'')===z||x.sku.toLowerCase()===k)};
 const pic=(p,s)=>`<svg class="ph" width="${s}" height="${s}" viewBox="-4 -4 88 88" role="img" aria-label="${p.n}">${art[p.k](p.a,p.b)}</svg>`;
 const BIG=[['g2',4],['g1',6],['w2',10],['s1',2],['p3',2],['s2',3],['h1',1]];
 const seed=()=>({o:[
@@ -355,19 +386,19 @@ const seed=()=>({o:[
  ['48198','14. 12. 13:28','Fight Club Orlice','shipped',[],[['w1',10],['w2',10]],'Doručit na recepci.'],
  ['48199','15. 12. 8:10','Jan Machač','shipped',['brno'],[['b2',1]],'']
  ].map(([no,at,who,s,tags,items,note])=>({no,at,who,s,tags,items,note,got:no==='48204'?{w2:2}:s==='shipped'?Object.fromEntries(items):{}})),
- sel:[],more:[],tab:'all',tag:'',open:['48209'],q:'',seq:1043,cur:'PL-1041',lists:[
+ sel:[],more:[],loc:{},pv:{},pq:'',pl:'',tab:'all',tag:'',open:['48209'],q:'',seq:1043,cur:'PL-1041',lists:[
   {no:'PL-1041',w:'M',at:'17. 12. 8:15',by:[['48209','g1',1],['48209','w1',2],['48210','g1',3],['48210','w2',6],['48212','m1',1]],found:window.LV?{}:{w1:2,w2:4},short:{}},
   {no:'PL-1042',w:'S',at:'17. 12. 8:15',by:[['48210','h1',2],['48212','s1',1],['48212','t1',1]],found:{},short:{}},
   {no:'PL-1040',w:'M',at:'16. 12. 14:30',done:true,by:[['48204','g3',1],['48204','w2',2],['48199','b2',1]],found:{w2:2,b2:1},short:{g3:true}},
   {no:'PL-1039',w:'S',at:'16. 12. 9:05',done:true,by:[['48196','s2',1]],found:{s2:1},short:{}},
   {no:'PL-1038',w:'M',at:'16. 12. 9:05',done:true,by:[['48196','g1',1],['48198','w1',10],['48198','w2',10]],found:{g1:1,w1:10,w2:10},short:{}}]});
-let S,undo=null,tm,KEY='odbaveni-2';
+let undo=null,tm,KEY='odbaveni-2';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const O=n=>S.o.find(o=>o.no===n),cur=()=>S.lists.find(l=>l.no===S.cur),openL=()=>S.lists.filter(l=>!l.done),onL=n=>S.lists.filter(l=>l.by.some(b=>b[0]===n)).sort((a,b)=>a.no<b.no?-1:1);
 const picked=o=>o.items.every(([i,q])=>(o.got[i]||0)>=q),rest=o=>o.items.map(([i,q])=>[i,q-(o.got[i]||0)]).filter(x=>x[1]>0),free=o=>o.s!=='shipped'&&!picked(o)&&!onL(o.no).some(l=>!l.done);
 const pl=(n,a,b,c)=>`${n} ${n===1?a:n>1&&n<5?b:c}`,ks=n=>pl(n,'kus','kusy','kusů'),obj=n=>pl(n,'objednávka','objednávky','objednávek');
-const shown=()=>{const q=S.q.trim().toLowerCase();return S.o.filter(o=>(S.tab==='all'||o.s===S.tab)&&(!S.tag||(S.tag==='free'?o.s!=='shipped'&&!onL(o.no).length:o.tags.includes(S.tag)))&&(!q||(o.no+' '+o.who+' '+D[o.no].slice(0,2).join(' ')+' '+CR[D[o.no][2]]+' '+o.items.map(([i])=>P[i].sku+' '+P[i].ean+' '+P[i].n).join(' ')).toLowerCase().includes(q.replace('#',''))))};
-const linesOf=L=>{const m={};L.by.forEach(([n,i,q])=>{(m[i]??={p:P[i],need:0,by:[]}).need+=q;m[i].by.push([n,q])});return Object.values(m).sort((a,b)=>a.p.loc.localeCompare(b.p.loc)).map(l=>({...l,f:L.found[l.p.id]||0,sh:!!L.short[l.p.id]}))};
+const shown=()=>{const q=S.q.trim().toLowerCase();return S.o.filter(o=>(S.tab==='all'||o.s===S.tab)&&(!S.tag||o.tags.includes(S.tag))&&(!S.pl||(S.pl==='free'?o.s!=='shipped'&&!onL(o.no).length:onL(o.no).some(l=>l.no===S.pl)))&&(!q||(o.no+' '+o.who+' '+D[o.no].slice(0,2).join(' ')+' '+CR[D[o.no][2]]+' '+o.items.map(([i])=>P[i].sku+' '+P[i].ean+' '+P[i].n).join(' ')).toLowerCase().includes(q.replace('#',''))))};
+const linesOf=L=>{const m={};L.by.forEach(([n,i,q])=>{(m[i]??={p:P[i],need:0,by:[]}).need+=q;m[i].by.push([n,q])});return Object.values(m).sort((a,b)=>(a.p.loc||'~').localeCompare(b.p.loc||'~')).map(l=>({...l,f:L.found[l.p.id]||0,sh:!!L.short[l.p.id]}))};
 const lines=()=>linesOf(cur()),tot=L=>linesOf(L).reduce((a,l)=>[a[0]+l.f,a[1]+l.need],[0,0]);
 // rozdělí nalezené kusy mezi objednávky, starší mají přednost
 const alloc=L=>{const left={...L.found},r={};L.by.forEach(([n,i,q])=>{const g=Math.min(q,left[i]||0);left[i]=(left[i]||0)-g;(r[n]??={got:[],miss:[]});if(g)r[n].got.push([i,g]);if(g<q)r[n].miss.push([i,q-g])});return r};
@@ -375,9 +406,10 @@ const alloc=L=>{const left={...L.found},r={};L.by.forEach(([n,i,q])=>{const g=Ma
 const MAX=4,lacks=(o,[i,q])=>o.s!=='shipped'&&P[i].stock<q;
 const goods=o=>{if(o.items.length<=MAX)return o.items;const a=[...o.items].sort((x,y)=>lacks(o,y)-lacks(o,x));return S.more.includes(o.no)?a:a.slice(0,MAX+1)};
 function orders(){
+ if(S.pl&&S.pl!=='free'&&!S.lists.some(l=>l.no===S.pl))S.pl='';
  const c=s=>S.o.filter(o=>s==='all'||o.s===s).length,L=shown();
  $('tabs').innerHTML=Object.entries({all:'Všechny',...ST}).map(([k,t])=>`<button id="tb-${k}" class="${k}" data-a="tab" data-v="${k}" aria-pressed="${S.tab===k}"><b>${c(k)}</b>${t}</button>`).join('');
- $('tf').innerHTML=Object.entries(TG).map(([k,t])=>`<button class="chip" id="tf-${k}" data-a="ftag" data-v="${k}" aria-pressed="${S.tag===k}">${ic(k)}${t}</button>`).join('')+`<button class="chip" id="tf-free" data-a="ftag" data-v="free" aria-pressed="${S.tag==='free'}">${ic('list')}Bez picking listu</button>`;
+ $('tf').innerHTML=Object.entries(TG).map(([k,t])=>`<button class="chip" id="tf-${k}" data-a="ftag" data-v="${k}" aria-pressed="${S.tag===k}">${ic(k)}${t}</button>`).join('')+`<select class="chip${S.pl?' on':''}" id="plf" data-c="plf" aria-label="Filtr podle picking listu"><option value="all">Všechny picking listy</option><option value="free"${S.pl==='free'?' selected':''}>Bez picking listu</option>${[...S.lists].sort((a,b)=>a.no<b.no?1:-1).map(l=>`<option value="${l.no}"${S.pl===l.no?' selected':''}>${l.no} ${WH[l.w]}${l.done?' (dokončený)':''}</option>`).join('')}</select>`;
  const able=L.filter(o=>o.s!=='shipped'),n=able.filter(o=>S.sel.includes(o.no)).length;
  $('all').checked=n>0&&n===able.length;$('all').indeterminate=n>0&&n<able.length;$('all').disabled=!able.length;
  $('list').innerHTML=L.map(o=>{const sel=S.sel.includes(o.no),op=S.open.includes(o.no);return `<article class="ord${sel?' sel':''}" aria-label="Objednávka ${o.no}">
@@ -403,22 +435,24 @@ let jt,ft,mt;const jump=(id,block='end')=>setTimeout(()=>$(id)?.scrollIntoView({
 const adv=i=>{clearTimeout(jt);const no=S.cur,L=lines(),k=L.findIndex(l=>l.p.id===i),n=[...L.slice(k+1),...L.slice(0,k)].find(l=>l.f<l.need&&!l.sh);if(!n&&L.every(l=>l.f===l.need))setTimeout(SND.win,350);jt=setTimeout(()=>{if(S.cur===no&&location.hash==='#picking')jump(n?'r-'+n.p.id:'end')},800)};
 const isFull=i=>{const l=lines().find(x=>x.p.id===i);return l.f===l.need};
 const fail=(h,t)=>{SND.err();said=h;got='err';clearTimeout(ft);$('flash')?.remove();const d=document.createElement('div');d.id='flash';d.setAttribute('role','alert');d.innerHTML=ic('x')+`<b>${h}</b><span>${t}</span>`;document.body.append(d);ft=setTimeout(()=>{d.remove();got='';said='';draw()},1300)};
+const pOf=t=>{const x=byCode(t);return x&&(x.main?P[x.k]:{...x,n:P[x.k].n,w:P[x.k].w})};
 const scanned=(p,t)=>{clearTimeout(jt);const l=p&&lines().find(x=>x.p===p),nm=p&&p.n+(p.v?', '+p.v:'');
- if(!p)return fail('Neznámý kód',t?`${t} není mezi testovacími produkty.`:'Takový produkt v seznamu není.');
+ if(!p)return fail('Neznámý kód',t?`${esc(t)} není mezi testovacími produkty.`:'Takový produkt v seznamu není.');
  if(!l)return fail('Není na tomhle listu',`${nm}, sklad ${WH[p.w]}`);
  if(l.f===l.need){jump('r-'+p.id);return fail('Tohle už máte celé',`${nm}, ${l.f} z ${l.need}`)}
  set(p.id,l.f+1);const full=l.f+1===l.need;SND[full?'full':'ok']();said=`${nm}: ${l.f+1} z ${l.need}`;got='got';clearTimeout(ft);ft=setTimeout(()=>{got='';$('cam').classList.remove('got')},700);clearTimeout(mt);mt=setTimeout(()=>{said='';strip(!$('cam').hidden)},3500);
  if(one){clearTimeout(ot);ot=setTimeout(()=>{one=false;draw()},750)}
  jump('r-'+p.id);setTimeout(()=>$('r-'+p.id)?.classList.add('hit'));if(full)adv(p.id)};
+const zn=l=>l.p.loc?l.p.loc[0]:'–';
 function picking(){
  if(!cur())S.cur=(openL()[0]||S.lists[0])?.no;
  const C=cur();if(!C){$('v2').innerHTML='<div class="w"><div class="none"><h1>Žádný picking list</h1><p>V přehledu zaškrtněte objednávky a vytvořte picking list. Každý sklad dostane svůj.</p><button class="b k" id="go1" data-a="ready">Vybrat všechny Ready to ship</button></div></div>';$('dock').hidden=true;return}
- const L=lines(),[F,N]=tot(C),Z=[...new Set(L.map(l=>l.p.loc[0]))],left=L.filter(l=>l.f<l.need&&!l.sh).length,ids=[...new Set(C.by.map(b=>b[0]))],sx=$('pls')?.scrollLeft||0;
+ const L=lines(),[F,N]=tot(C),Z=[...new Set(L.map(zn))],left=L.filter(l=>l.f<l.need&&!l.sh).length,ids=[...new Set(C.by.map(b=>b[0]))],ol=`<button class="lnk" id="plo" data-a="plo" data-v="${C.no}" title="Ukázat v přehledu objednávek">${obj(ids.length)}</button>`,sx=$('pls')?.scrollLeft||0;
  $('v2').innerHTML=`<div class="bnd w${C.w}"><div class="w"><h2>Picking listy</h2><div class="pls" id="pls">${[...openL(),...S.lists.filter(l=>l.done)].map(l=>{const[f,n]=tot(l);return `<button class="w${l.w}${l.done?' dn':''}${l.done&&f<n?' bad':''}" id="pl-${l.no}" data-a="openl" data-v="${l.no}" aria-pressed="${l===C}"><b>${l.no}</b><span>${WH[l.w]}</span><small>${l.at}</small><em>${l.done?ic(f<n?'missing':'shipped'):''}${l.done&&f===n?'':`<span>${f}/${n}</span>`}</em><u style="--p:${f/n*100}%"></u></button>`}).join('')}</div></div></div>
- <div class="w"><div class="hd"><div><h1>${WH[C.w]} <span>${C.no}</span></h1><time class="dt">${C.at}</time><p>${C.done?`${obj(ids.length)}, dokončeno${F<N?`, chybí ${ks(N-F)}`:''}`:`${obj(ids.length)}. ${prog()}`}</p></div>${C.done?'':`<div class="act"><form id="scan"><input class="srch" id="sc" autocomplete="off" placeholder="Napište SKU nebo EAN" aria-label="SKU nebo EAN, přidá jeden kus"></form><button class="b" id="cx" data-a="cancel">Zrušit list</button><button class="b k" id="fin" data-a="finish">Dokončit list</button></div>`}</div>
- ${Z.map(z=>`<h2 class="zone">Zóna ${z}<span>${ZN[z]}</span></h2>`+L.filter(l=>l.p.loc[0]===z).map(l=>{const p=l.p,i=p.id,ok=l.f===l.need;return `<article class="pk${ok?' ok':l.sh||C.done?' sh':''}" id="r-${i}" aria-label="${p.n}">
+ <div class="w"><div class="hd"><div><h1>${WH[C.w]} <span>${C.no}</span></h1><time class="dt">${C.at}</time><p>${C.done?`${ol}, dokončeno${F<N?`, chybí ${ks(N-F)}`:''}`:`${ol}. ${prog()}`}</p></div>${C.done?'':`<div class="act"><form id="scan"><input class="srch" id="sc" autocomplete="off" placeholder="Napište SKU nebo EAN" aria-label="SKU nebo EAN, přidá jeden kus"></form><button class="b" id="cx" data-a="cancel">Zrušit list</button><button class="b k" id="fin" data-a="finish">Dokončit list</button></div>`}</div>
+ ${Z.map(z=>`<h2 class="zone">${z==='–'?'Bez pozice':'Zóna '+esc(z)}<span>${ZN[z]||''}</span></h2>`+L.filter(l=>zn(l)===z).map(l=>{const p=l.p,i=p.id,ok=l.f===l.need;return `<article class="pk${ok?' ok':l.sh||C.done?' sh':''}" id="r-${i}" aria-label="${p.n}">
  ${pic(p,220)}
- <div class="inf"><h3>${p.n}${p.v?', '+p.v:''}</h3><p class="sku">${p.sku}<br><small>EAN ${p.ean}</small></p><p class="fo">${l.by.map(([n,q])=>`#${n}${l.by.length>1?' '+q+'×':''}`).join(', ')}</p><div class="pl" aria-label="Pozice">${p.pos.map(c=>`<span>${c}</span>`).join('')}</div>
+ <div class="inf"><h3>${p.n}${p.v?', '+p.v:''}</h3><p class="sku">${p.sku}<br><small>EAN ${p.ean}</small></p><p class="fo">${l.by.map(([n,q])=>`#${n}${l.by.length>1?' '+q+'×':''}`).join(', ')}</p><div class="pl" aria-label="Pozice">${p.pos.map(c=>`<span>${esc(c)}</span>`).join('')||'<span class="np">Bez pozice</span>'}</div>
  <div class="lk">${C.done||ok?'':l.sh?`<button id="u-${i}" data-a="short" data-v="${i}">Hledat dál</button>`:`<button id="f-${i}" data-a="full" data-v="${i}">Mám všechny</button><button id="u-${i}" data-a="short" data-v="${i}">Víc tu není</button>`}</div></div>
  <div class="need"><b aria-label="Vyzvednout ${ks(l.need)}">${l.need}</b><small class="${p.stock<l.need?'low':''}">skladem ${p.stock}</small></div>
  <div class="fnd">${C.done?'':`<div class="st" role="group" aria-label="Kolik jsem našel"><button id="m-${i}" data-a="dec" data-v="${i}" aria-label="Ubrat kus" ${l.f?'':'disabled'}>${ic('minus')}</button><output aria-live="polite">${l.f}</output><button id="p-${i}" data-a="inc" data-v="${i}" aria-label="Přidat kus" ${ok?'disabled':''}>${ic('plus')}</button></div>
@@ -427,36 +461,61 @@ function picking(){
 }
 const bars=e=>{const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'],M=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'][e[0]],inv=s=>s.replace(/./g,c=>1-c),b='101'+[...e.slice(1,7)].map((d,i)=>M[i]==='L'?L[d]:[...inv(L[d])].reverse().join('')).join('')+'01010'+[...e.slice(7)].map(d=>inv(L[d])).join('')+'101';
  return `<svg viewBox="0 0 95 30" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges">${[...b].map((c,i)=>c==='1'?`<rect x="${i}" width="1" height="30"/>`:'').join('')}</svg>`};
+const qr='<svg viewBox="-1 -1 23 23" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM12 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM20 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM19 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM18 9h1v1h-1zM20 9h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM19 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM18 14h1v1h-1zM0 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM15 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM12 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM0 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1z"/></svg>';
 let lit=false,said='',got='',one=false,ot;const LV=window.LV;
-const camOn=()=>one||(S.cam??(!LV&&innerWidth<941)),next=()=>lines().find(l=>l.f<l.need&&!l.sh);
+const camOn=()=>one||(vw()===3?pcam:S.cam??(!LV&&innerWidth<941)),next=()=>lines().find(l=>l.f<l.need&&!l.sh);
 // ovládání nad živým obrazem; video se nepřekresluje
-function camUi(){$('vid').hidden=false;$('cam').className='live '+got;$('cui').innerHTML=`<div class="aim"></div><p class="msg" role="status">${said||LV.note||(!next()?'Všechno je projité':one?'1 sken: po přečtení se kamera vypne':'Namiřte na čárový kód')}</p>
+function camUi(){$('vid').hidden=false;$('cam').className='live '+got;$('cui').innerHTML=`<div class="aim"></div><p class="msg" role="status">${said||LV.note||(vw()===3?ps?'Namiřte na QR kód pozice':'Namiřte na kód produktu nebo QR pozice':!next()?'Všechno je projité':one?'1 sken: po přečtení se kamera vypne':'Namiřte na čárový kód')}</p>
  <div class="ctl"><div>${LV.lenses>1?`<button id="cn" data-a="lens" aria-label="Přepnout objektiv" title="Přepnout objektiv">${ic('swap')}</button>`:''}${LV.focus?`<button id="cf" data-a="foc" aria-label="Pevné ostření" title="Pevné ostření" aria-pressed="${LV.lock}">${ic('focus')}</button>`:''}<button id="ch" data-a="cam" data-v="0">${ic('up')}Skrýt</button></div><div><button id="cz" data-a="zoom" aria-label="Přiblížení">${LV.zoom}×</button>${LV.torch?`<button id="cl" data-a="lit" aria-label="Přisvítit" aria-pressed="${LV.lit}">${ic('light')}</button>`:''}</div></div>`}
-if(LV){LV.catalog(Object.values(P).map(p=>p.ean));LV.onUi=()=>{if(!$('cam').hidden)camUi()};
- LV.onCode=t=>{if(location.hash!=='#picking'||!cur()||cur().done||$('dlg').open)return;const k=t.replace(/^0+/,''),p=Object.values(P).find(p=>p.ean.replace(/^0+/,'')===k),l=p&&lines().find(x=>x.p===p),ok=l&&l.f<l.need;if(ok&&one)LV.paused=true;scanned(p,t);try{navigator.vibrate?.(ok?40:[60,50,60])}catch(e){}draw()};
+if(LV){LV.catalog(V.filter(x=>x.ean).map(x=>x.ean));LV.onUi=()=>{if(!$('cam').hidden)camUi()};
+ LV.onCode=t=>{const vib=ok=>{try{navigator.vibrate?.(ok?40:[60,50,60])}catch(e){}};if(vw()===3){vib(ps?addPos(t):prodCode(t));return draw()}
+  if(location.hash!=='#picking'||!cur()||cur().done||$('dlg').open)return;const p=pOf(t),l=p&&lines().find(x=>x.p===p),ok=l&&l.f<l.need;if(ok&&one)LV.paused=true;scanned(p,t);vib(ok);draw()};
  addEventListener('pagehide',()=>LV.stop())}
 // iPhone přehraje zvuk po skenu jen tehdy, když se zvuk odemkne prvním dotykem
 addEventListener('pointerup',()=>{try{AC??=new(window.AudioContext||webkitAudioContext)();AC.resume()}catch(e){}},true);
 function strip(on){
- const pk=location.hash==='#picking'&&!!cur()&&!cur().done,B=document.body,pt=()=>parseFloat(getComputedStyle(B).paddingTop),h0=pt(),y=scrollY;
+ const pr=vw()===3,pk=pr||vw()===2&&!!cur()&&!cur().done,B=document.body,pt=()=>parseFloat(getComputedStyle(B).paddingTop),h0=pt(),y=scrollY;
  $('cam').hidden=!on;B.classList.toggle('cam',on);B.classList.toggle('pick',pk);B.classList.toggle('say',pk&&!!said);
  // obsah pod pruhem zůstane na místě i po otevření a zavření skeneru
  const dy=pt()-h0;if(dy&&y>0)scrollTo(0,Math.max(0,y+dy));
  $('dock').classList.toggle('pd',pk);$('dock').classList.toggle('say',pk&&!!said);
- if(pk){const[f,n]=tot(cur()),a=document.activeElement?.id;$('dock').hidden=false;$('dock').innerHTML=`<div class="w"><p role="status">${said||`<span class="lg">${prog()}</span><span class="sh1">${f}/${n}</span>`}</p><button class="b" id="sk" data-a="cam" aria-pressed="${on&&!one}">${ic('scan')}Skener</button><button class="b" id="s1" data-a="one" aria-pressed="${one}">${ic('one')}1 sken</button></div>`;if(a==='sk'||a==='s1')$(a).focus({preventScroll:true})}
- if(LV){if(pk)LV.init();on?LV.start():LV.stop();if(on)camUi()}
+ if(pk){const[f,n]=pr?[0,0]:tot(cur()),a=document.activeElement?.id;$('dock').hidden=false;$('dock').innerHTML=`<div class="w"><p role="status">${said||`<span class="lg">${pr?'Najděte produkt skenem nebo textem':prog()}</span><span class="sh1">${pr?'':f+'/'+n}</span>`}</p><button class="b" id="sk" data-a="cam" aria-pressed="${on&&!one}">${ic('scan')}Skener</button><button class="b" id="s1" data-a="one" aria-pressed="${one}">${ic('one')}1 sken</button></div>`;if(a==='sk'||a==='s1')$(a).focus({preventScroll:true})}
+ if(LV){if(pk)LV.init();LV.mode(pr?ps?'pos':'prod':'ean');on?LV.start():LV.stop();if(on)camUi()}
  if(!on||LV)return;
- const l=next();$('cam').className=(lit?'lit ':'')+got;
- $('cui').innerHTML=`<button class="scene" id="cs" data-a="scan" aria-label="Nasimulovat sken" ${l?'':'disabled'}>${l?`<span class="lab">${bars(l.p.ean)}<span>${l.p.ean}</span></span>`:''}</button><div class="aim"></div>
- <p class="msg" role="status">${said||(l?one?'1 sken: po naskenování se zavře':'Ukázka: klepnutím nasimulujete sken':'Všechno je projité')}</p>
+ const dv=V.filter(x=>x.ean),l=pr?{p:dv[dx%dv.length]}:next();$('cam').className=(lit?'lit ':'')+got;
+ $('cui').innerHTML=`<button class="scene" id="cs" data-a="scan" aria-label="Nasimulovat sken" ${l?'':'disabled'}>${ps?`<span class="lab qr">${qr}<span>C-05-2</span></span>`:l?`<span class="lab">${bars(l.p.ean)}<span>${l.p.ean}</span></span>`:''}</button><div class="aim"></div>
+ <p class="msg" role="status">${said||(ps?'Klepnutím nasimulujete sken QR':l?one?'1 sken: po naskenování se zavře':'Ukázka: klepnutím nasimulujete sken':'Všechno je projité')}</p>
  <div class="ctl"><button id="ch" data-a="cam" data-v="0">${ic('up')}Skrýt</button><button class="bad" id="cb" data-a="bad">Cizí kód</button><button id="cl" data-a="lit" aria-label="Přisvítit" aria-pressed="${lit}">${ic('light')}</button></div>`;
 }
+const vw=()=>location.hash==='#picking'?2:location.hash==='#produkty'?3:1;
+// ---------- produkty ----------
+let ed=null,ps=false,pcam=false,dx=3;
+const pfind=()=>{const q=S.pq.trim().toLowerCase();return Object.keys(VD).sort((a,b)=>P[a].n.localeCompare(P[b].n,'cs')).map(k=>{const vs=V.filter(x=>x.k===k);if(!q)return{k,vs};const hit=vs.filter(x=>(x.sku+' '+x.ean+' '+Object.keys(WH).map(w=>posOf(x.sku,w).join(' ')).join(' ')).toLowerCase().includes(q)),nm=q.split(/\s+/).every(t=>(P[k].n+' '+vs.map(x=>x.v).join(' ')).toLowerCase().includes(t));return{k,vs,hit:hit[0],ok:nm||hit.length}}).filter(x=>!q||x.ok)};
+function search(t){S.pq=t;ed=null;pfind().forEach(x=>{if(x.hit)S.pv[x.k]=x.hit.sku})}
+function products(){
+ const L=pfind(),n=Object.keys(VD).length;
+ $('plist').innerHTML=`<div class="prh">${S.pq.trim()?`Nalezeno ${pl(L.length,'produkt','produkty','produktů')}<button class="lnk" id="pall" data-a="pall">Zobrazit všechny</button>`:pl(n,'produkt','produkty','produktů')}</div>`+(L.map(({k,vs})=>{const p=P[k],x=vs.find(y=>y.sku===S.pv[k])||vs.find(y=>y.main),R=Object.keys(WH).map(w=>[w,...stk(x,w)]),T=R.reduce((a,r)=>[a[0]+r[1],a[1]+r[2],a[2]+r[3]],[0,0,0]);
+ return `<article class="pr" id="g-${k}" aria-label="${p.n}">${pic(p,200)}<div class="inf"><h3>${p.n}</h3><p class="sku">${x.sku}<br><small>${x.ean?'EAN '+x.ean:'bez EAN'}</small></p></div>
+ ${vs.length>1?`<div class="vs" role="group" aria-label="Varianty, číslo je počet k dispozici">${vs.map((y,i)=>{const a=Object.keys(WH).reduce((c,w)=>c+stk(y,w)[2],0);return `<button id="pv-${k}-${i}" data-a="pv" data-v="${k}" data-t="${y.sku}" aria-pressed="${y===x}" class="${a>0?'':'out'}">${y.v}<small>${a} ks</small></button>`}).join('')}</div>`:''}
+ <table class="wt"><thead><tr><th>Sklad</th><th>Skladem</th><th>Rezervace</th><th>K dispozici</th><th>Pozice</th></tr></thead><tbody>${R.map(([w,a,b,c])=>{const me=ed&&ed.sku===x.sku&&ed.w===w,ps0=posOf(x.sku,w);return `<tr><td class="w${w}"><i></i>${WH[w]}</td><td>${a}</td><td>${b}</td><td class="av${c<0?' neg':''}">${c}</td><td class="po"><div class="pl">${me?'':ps0.map(t=>`<span>${esc(t)}</span>`).join('')||'<span class="np">Bez pozice</span>'}${me?'':`<button class="lnk" id="pe-${k}-${w}" data-a="ped" data-v="${x.sku}" data-t="${w}" aria-label="Upravit pozici, sklad ${WH[w]}">${ps0.length?'Upravit':'Přidat'}</button>`}</div></td></tr>${me?`<tr class="edr" id="edr"><td colspan="5"><div class="edb"><b>Pozice ve skladu ${WH[w]}</b>${ps0.length?`<div class="pl">${ps0.map((t,i)=>`<button id="pd-${i}" data-a="pdel" data-v="${i}" aria-label="Odebrat pozici ${esc(t)}">${esc(t)}${ic('x')}</button>`).join('')}</div>`:''}<form id="posf"><input id="pos" maxlength="20" autocomplete="off" placeholder="Napište pozici, třeba C-05-2" aria-label="Nová pozice" value="${esc(ed.t)}"><button class="b">Přidat</button></form><div class="row"><button class="b k" id="pscan" data-a="pscan">${ic('scan')}Naskenovat QR pozice</button><button class="b" id="pok" data-a="pok">Hotovo</button></div></div></td></tr>`:''}`}).join('')}<tr class="sum"><td>Celkem</td><td>${T[0]}</td><td>${T[1]}</td><td class="av${T[2]<0?' neg':''}">${T[2]}</td><td class="po"></td></tr></tbody></table></article>`}).join('')||'<div class="none"><p>Takový produkt tu není.</p></div>');
+ $('dock').hidden=true;
+}
+const okay=t=>{SND.ok();said=esc(t);got='got';clearTimeout(ft);ft=setTimeout(()=>{got='';$('cam').classList.remove('got')},700);clearTimeout(mt);mt=setTimeout(()=>{said='';strip(!$('cam').hidden)},3500);if(one){if(LV)LV.paused=true;clearTimeout(ot);ot=setTimeout(()=>{one=ps=false;draw()},750)}};
+// kód v záložce Produkty: produkt, nebo pozice (ukáže, co na ní leží)
+function prodCode(t){const x=byCode(t);if(x){search(x.ean||x.sku);S.pv[x.k]=x.sku;$('pq').value=S.pq;okay(x.nm);setTimeout(()=>scrollTo(0,0));return true}
+ const c=String(t).trim().toUpperCase();if(V.some(y=>Object.keys(WH).some(w=>posOf(y.sku,w).includes(c)))){search(c);$('pq').value=S.pq;okay(`Pozice ${c}`);setTimeout(()=>scrollTo(0,0));return true}
+ fail('Neznámý kód',`${esc(String(t).slice(0,40))} není produkt ani obsazená pozice.`);return false}
+function addPos(t){if(!ed)return false;const c=String(t).trim().toUpperCase().replace(/\s+/g,' ');if(!c)return false;
+ if(byCode(c)||/^\d{8,14}$/.test(c)){fail('Tohle je kód produktu','Naskenujte QR kód pozice v regálu.');return false}
+ if(c.length>20||/[<>"{}]|:\/\//.test(c)){fail('Tohle není pozice','Pozice může mít nejvýš 20 znaků.');return false}
+ const key=ed.sku+'|'+ed.w,a=posOf(ed.sku,ed.w);if(a.includes(c)){okay(`Pozice ${c} už tu je`);return true}
+ S.loc[key]=[...a,c];ed.t='';okay(`Pozice ${c} přidána, sklad ${WH[ed.w]}`);return true}
 function draw(){
- const f=document.activeElement?.id,v=location.hash==='#picking'?2:1;
- $('v1').hidden=v!==1;$('v2').hidden=v!==2;
- for(const n of [1,2])v===n?$('n'+n).setAttribute('aria-current','page'):$('n'+n).removeAttribute('aria-current');
+ const f=document.activeElement?.id,v=vw();
+ for(const n of [1,2,3])$('v'+n).hidden=v!==n;
+ for(const n of [1,2,3])v===n?$('n'+n).setAttribute('aria-current','page'):$('n'+n).removeAttribute('aria-current');
  $('n2c').textContent=openL().length||'';
- v===1?orders():picking();strip(v===2&&!!cur()&&!cur().done&&camOn());save();
+ [orders,picking,products][v-1]();strip((v===3||v===2&&!!cur()&&!cur().done)&&camOn());save();
  if(f&&$(f)&&document.activeElement!==$(f)){let e=$(f);if(e.disabled)e=$(f.replace(/^p-/,'m-').replace(/^m-(?=.*$)/,m=>f[0]==='m'?'p-':m));e?.focus({preventScroll:true})}
 }
 function toast(t,u){clearTimeout(tm);undo=u||null;$('toast').innerHTML=`<span>${esc(t)}</span>${u?'<button data-a="undo" id="und">Vrátit</button>':''}`;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,u?8000:3500)}
@@ -464,19 +523,23 @@ const snap=()=>JSON.stringify(S);
 const set=(i,n)=>{const l=lines().find(x=>x.p.id===i);cur().found[i]=Math.max(0,Math.min(l.need,n));delete cur().short[i]};
 const go=h=>{location.hash=h;draw();scrollTo(0,0)};
 const A={
- tab(v){S.tab=v},ftag(v){S.tag=S.tag===v?'':v},clear(){S.tab='all';S.tag='';S.q=$('q').value=''},
+ tab(v){S.tab=v},ftag(v){S.tag=S.tag===v?'':v},plo(v){S.pl=v;S.tab='all';S.tag='';S.q=$('q').value='';go('#objednavky')},clear(){S.tab='all';S.tag='';S.pl='';S.q=$('q').value=''},
  sel(v){S.sel=S.sel.includes(v)?S.sel.filter(x=>x!==v):[...S.sel,v]},
  note(v){S.open=S.open.includes(v)?S.open.filter(x=>x!==v):[...S.open,v]},
  more(v){S.more=S.more.includes(v)?S.more.filter(x=>x!==v):[...S.more,v]},
- cam(v){clearTimeout(ot);S.cam=v==='0'?false:one||!camOn();one=false},one(){clearTimeout(ot);one=!one;S.cam=false;said=''},lit(){LV?LV.toggleLight():lit=!lit},lens(){LV.nextLens()},foc(){LV.toggleFocus()},zoom(){LV.nextZoom()},
- scan(){const l=next();if(l)scanned(l.p)},bad(){const on=lines().map(l=>l.p);scanned(Object.values(P).find(p=>!on.includes(p)&&p.w!==cur().w))},
+ cam(v){clearTimeout(ot);const x=v==='0'?false:one||!camOn();vw()===3?pcam=x:S.cam=x;one=ps=false},one(){clearTimeout(ot);one=ps||!one;ps=false;vw()===3?pcam=false:S.cam=false;said=''},
+ pall(){S.pq=$('pq').value='';ed=null},pv(v,e){S.pv[v]=e.dataset.t;ed=null;ps=false},
+ ped(v,e){ed={sku:v,w:e.dataset.t,t:''};setTimeout(()=>$('edr')?.scrollIntoView({block:'nearest'}))},pok(){if($('pos').value.trim()&&!addPos($('pos').value))return;ed=null;if(ps)one=ps=false},
+ pdel(v){const b=snap(),a=posOf(ed.sku,ed.w),t=a[v];S.loc[ed.sku+'|'+ed.w]=a.filter((x,i)=>i!==+v);toast(`Pozice ${t} odebrána`,b)},
+ pscan(){ed.t=$('pos').value;clearTimeout(ot);said='';ps=one=true;pcam=false;setTimeout(()=>$('edr')?.scrollIntoView({block:'nearest'}),60)},lit(){LV?LV.toggleLight():lit=!lit},lens(){LV.nextLens()},foc(){LV.toggleFocus()},zoom(){LV.nextZoom()},
+ scan(){if(vw()===3){if(ps)addPos('C-05-2');else{const a=V.filter(x=>x.ean);prodCode(a[dx%a.length].ean);dx+=7}return}const l=next();if(l)scanned(l.p)},bad(){if(vw()===3)return ps?addPos('8596074001736'):prodCode('2000000000015');const on=lines().map(l=>l.p);scanned(Object.values(P).find(p=>!on.includes(p)&&p.w!==cur().w))},
  untag(v,e){const b=snap();O(v).tags=O(v).tags.filter(t=>t!==e.dataset.t);toast(`Tag ${TG[e.dataset.t]} odebrán z #${v}`,b)},
  ship(){const b=snap(),n=S.sel.length;S.sel.forEach(x=>{O(x).s='shipped';drop(x)});S.sel=[];toast(`Shipped: ${obj(n)}`,b)},
  start(){const os=S.o.filter(o=>S.sel.includes(o.no)&&free(o)),d=new Date(),at=d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),nw=[];
   for(const w in WH){const by=os.flatMap(o=>rest(o).filter(([i])=>P[i].w===w).map(([i,q])=>[o.no,i,q]));if(by.length)nw.push({no:'PL-'+S.seq++,w,at,by,found:{},short:{}})}
   if(!nw.length)return;S.lists=[...openL(),...nw,...S.lists.filter(l=>l.done)];S.cur=nw[0].no;S.sel=[];go('#picking');toast('Vytvořeno: '+nw.map(l=>l.no+' '+WH[l.w]).join(', '))},
  openl(v){S.cur=v;said='';if(location.hash!=='#picking')go('#picking');setTimeout(()=>$('pl-'+v)?.scrollIntoView({block:'nearest',inline:'nearest'}))},
- ready(){S.tab='ready';S.tag='';S.q=$('q').value='';S.sel=S.o.filter(o=>o.s==='ready'&&free(o)).map(o=>o.no);go('#objednavky')},
+ ready(){S.tab='ready';S.tag='';S.pl='';S.q=$('q').value='';S.sel=S.o.filter(o=>o.s==='ready'&&free(o)).map(o=>o.no);go('#objednavky')},
  inc(v){clearTimeout(jt);said='';set(v,(cur().found[v]||0)+1);if(isFull(v))adv(v)},dec(v){clearTimeout(jt);said='';set(v,(cur().found[v]||0)-1)},full(v){said='';set(v,1e9);adv(v)},
  short(v){clearTimeout(jt);said='';const c=cur().short;if(c[v])delete c[v];else{c[v]=true;adv(v)}},
  cancel(){const b=snap(),n=S.cur;S.lists=S.lists.filter(l=>l.no!==n);S.cur=openL()[0]?.no;toast(`${n} zrušen, objednávky zůstaly v přehledu`,b)},
@@ -489,22 +552,24 @@ const A={
  close(){$('dlg').close()},
  done(){const b=snap(),C=cur(),al=alloc(C);for(const n in al){const o=O(n);al[n].got.forEach(([i,q])=>o.got[i]=(o.got[i]||0)+q);if(al[n].miss.length){o.s='waiting';if(!o.tags.includes('missing'))o.tags.push('missing')}else if(picked(o)&&o.tags.includes('missing')){o.tags=o.tags.filter(t=>t!=='missing');o.s='ready'}}
   C.done=true;$('dlg').close();said='';const nx=openL()[0];toast(`${C.no} dokončen${nx?`, pokračuje ${nx.no} ${WH[nx.w]}`:''}`,b);if(nx){S.cur=nx.no;scrollTo(0,0)}else{S.tab='all';go('#objednavky')}},
- undo(){const h=JSON.parse(undo);S=h;$('q').value=S.q;$('toast').hidden=true}
+ undo(){const h=JSON.parse(undo);S=h;$('pq').value=S.pq;$('q').value=S.q;$('toast').hidden=true}
 };
 function drop(n){openL().forEach(l=>{l.by=l.by.filter(b=>b[0]!==n);linesOf(l).forEach(x=>{if(x.f>x.need)l.found[x.p.id]=x.need})});S.lists=S.lists.filter(l=>l.by.length)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a](b.dataset.v,b);draw()});
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c,v=t.dataset.v;if(t.id==='all'){const ids=shown().filter(o=>o.s!=='shipped').map(o=>o.no);S.sel=t.checked?[...new Set([...S.sel,...ids])]:S.sel.filter(x=>!ids.includes(x));return draw()}
  if(!c||!t.value)return;const b=snap();
+ if(c==='plf')S.pl=t.value==='all'?'':t.value;
  if(c==='status'){O(v).s=t.value;if(t.value==='shipped'){drop(v);S.sel=S.sel.filter(x=>x!==v)}toast(`#${v}: ${ST[t.value]}`,b)}
  if(c==='addtag')O(v).tags.push(t.value);
  if(c==='bulktag'){S.sel.forEach(n=>{if(!O(n).tags.includes(t.value))O(n).tags.push(t.value)});toast(`Tag ${TG[t.value]} přidán: ${obj(S.sel.length)}`,b)}
  draw()});
+$('pq').addEventListener('input',e=>{search(e.target.value);draw()});document.addEventListener('input',e=>{if(e.target.id==='pos'&&ed)ed.t=e.target.value});
 $('q').addEventListener('input',e=>{S.q=e.target.value;draw()});
-document.addEventListener('submit',e=>{e.preventDefault();const q=$('sc').value.trim().toLowerCase();if(!q)return;scanned(Object.values(P).find(p=>p.sku.toLowerCase()===q||p.ean===q));draw();
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='posf'){ed.t=$('pos').value;addPos(ed.t);draw();return $('pos')?.focus({preventScroll:true})}if(e.target.id!=='scan')return;const q=$('sc').value.trim().toLowerCase();if(!q)return;scanned(pOf(q),q);draw();
  $('sc').value='';$('sc').focus({preventScroll:true})});
-$('reset').addEventListener('click',()=>{S=seed();$('q').value='';draw();toast('Ukázka je zpět na začátku')});
-addEventListener('hashchange',()=>{draw();scrollTo(0,0)});
-const start=d=>{try{S=d?.S||JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S?.lists){const c=S?.cam;S=seed();if(c!==undefined)S.cam=c}S.lists.forEach(l=>l.at=l.at.replace('dnes','17. 12.').replace('včera','16. 12.'));$('q').value=S.q;draw()};
+$('reset').addEventListener('click',()=>{S=seed();ed=null;$('q').value=$('pq').value='';draw();toast('Ukázka je zpět na začátku')});
+addEventListener('hashchange',()=>{one=ps=pcam=false;ed=null;said='';draw();scrollTo(0,0)});
+const start=d=>{try{S=d?.S||JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S?.lists){const c=S?.cam;S=seed();if(c!==undefined)S.cam=c}S.lists.forEach(l=>l.at=l.at.replace('dnes','17. 12.').replace('včera','16. 12.'));S.loc??={};S.pv??={};S.pq??='';S.pl??='';if(S.tag==='free')S.tag='';$('pq').value=S.pq;$('q').value=S.q;draw()};
 const h=window.claude?.hot;h?.snapshot?.(()=>({S}));h?.ready?h.ready(start):start(h?.data);
 }</script>
 <style>
