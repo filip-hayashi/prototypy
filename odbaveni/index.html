@@ -106,7 +106,7 @@ select option{background:var(--bg);color:var(--ink)}
  <div class="flt"><label class="all"><input type="checkbox" id="all"><span id="allt">Vybrat vše v seznamu</span></label><span id="tf" class="tg" role="group" aria-label="Filtr podle tagu"></span></div>
  <div id="af" class="af" hidden><div role="group" aria-label="Doprava"><b>Doprava</b><span id="afc" class="tg"></span></div><div role="group" aria-label="Datum objednávky"><b>Datum</b><span id="afd" class="tg"></span><label>od <input type="date" id="fd1"></label><label>do <input type="date" id="fd2"></label></div><button class="lnk" data-a="afx" id="afx">Zrušit dopravu a datum</button></div>
  <div id="list"></div>
- <p class="smp">Produkty, SKU, EAN a ceny jsou z Hayashi.cz. Objednávky, zákazníci, adresy, pozice a zásoby jsou ukázkové.<button id="reset">Vrátit ukázku na začátek</button> <span id="ver">Verze 8 (17. 12. 2026)</span></p>
+ <p class="smp">Produkty, SKU, EAN a ceny jsou z Hayashi.cz. Objednávky, zákazníci, adresy, pozice a zásoby jsou ukázkové.<button id="reset">Vrátit ukázku na začátek</button> <span id="ver">Verze 9 (17. 12. 2026)</span></p>
 </main>
 
 <style>
@@ -163,7 +163,7 @@ html:has(body.pick){scroll-padding:76px 0 92px}@media(max-width:560px){html:has(
 .hit{animation:h .7s}@keyframes h{0%{background:#3ddc7a55}}
 dialog{border:0;border-radius:12px;padding:24px;width:min(520px,calc(100vw - 32px));max-height:85vh;overflow:auto;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#000a}dialog h2{margin:0 0 12px;font-size:25px;line-height:1.15}dialog h3{font-size:17px;margin:18px 0 4px}dialog ul{margin:0;padding:0;list-style:none}dialog li{padding:8px 0;border-top:1px solid var(--line)}dialog li small{display:block;color:var(--red);font-size:15px}
-dialog div.exq{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;margin:4px 0 0}.exq p{margin:0;line-height:1.45}.exq b{font-size:18px}.exq small{color:var(--soft);font-size:14px}.exq .ph{width:110px;height:110px}dialog .b{min-height:52px}dialog div{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:22px}
+dialog div.exq{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;margin:4px 0 0}.exq p{margin:0;line-height:1.45}.exq b{font-size:18px}.exq small{color:var(--soft);font-size:14px}.exq .ph{width:110px;height:110px}dialog .b{min-height:52px}.b.dng{background:#b3141c;border-color:#b3141c;color:#fff}dialog div{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:22px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:10px;display:flex;gap:10px;align-items:center;z-index:9;box-shadow:0 0 0 2px var(--bg)}
 #toast button{border:0;background:none;font-weight:700;text-decoration:underline;min-height:44px;padding:0 8px}
 @media(min-width:901px){.hd>div:first-child{flex:1}.act{flex-wrap:nowrap}.act .b{flex:none}}
@@ -640,7 +640,8 @@ const A={
  ready(){S.wh='';S.cr=[];S.f1=S.f2='';S.tab='ready';S.tag='';S.pl='';S.q=$('q').value='';S.sel=S.o.filter(o=>o.s==='ready'&&free(o)).map(o=>o.no);go('#objednavky')},
  inc(v){clearTimeout(jt);said='';set(v,(cur().found[v]||0)+1);if(isFull(v))adv(v)},dec(v){clearTimeout(jt);said='';set(v,(cur().found[v]||0)-1)},full(v){said='';set(v,1e9);adv(v)},
  short(v){clearTimeout(jt);said='';const c=cur().short;if(c[v])delete c[v];else{c[v]=true;adv(v)}},
- cancel(){const b=snap(),n=hn();S.lists=S.lists.filter(l=>l.no!==n);go('#picking');toast(`${n} zrušen, objednávky zůstaly v přehledu`,b)},
+ cancel(){const C=cur(),[f]=tot(C),n=new Set(C.by.map(b=>b[0])).size;$('dlg').innerHTML=`<h2 id="dh">Opravdu zrušit ${C.no} ${WH[C.w]}?</h2><p>${f?`Už je na něm sebráno: ${ks(f)}. Tenhle záznam se smaže a zboží je potřeba vrátit do regálu. `:''}${n===1?'Objednávka zůstane':'Objednávky zůstanou'} v přehledu a můžete pro ${n===1?'ni':'ně'} vytvořit nový list.</p><div><button class="b" data-a="close" id="dc">Nechat list</button><button class="b dng" data-a="cancelok" id="dd">Zrušit list</button></div>`;$('dlg').showModal()},
+ cancelok(){$('dlg').close();const b=snap(),n=hn();S.lists=S.lists.filter(l=>l.no!==n);go('#picking');toast(`${n} zrušen, objednávky zůstaly v přehledu`,b)},
  finish(){const C=cur(),al=alloc(C),left=lines().filter(l=>l.f<l.need&&!l.sh).length,g={full:[],wait:[],part:[]};
   for(const n in al){const o=O(n),g1=Object.fromEntries(al[n].got),oth=[...new Set(rest(o).filter(([i,q])=>q>(g1[i]||0)).map(([i])=>P[i].w))].map(w=>{const l=S.lists.find(l=>l!==C&&!l.done&&l.w===w&&l.by.some(b=>b[0]===n));return l?l.no+' '+WH[w]:WH[w]+', ještě není na picking listu'});g[al[n].miss.length?'part':oth.length?'wait':'full'].push([O(n),al[n].miss,oth])}
   const row=(x,t='')=>`<li>#${x[0].no} ${x[0].who}${t}</li>`;
