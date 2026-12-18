@@ -109,7 +109,7 @@ select option{background:var(--bg);color:var(--ink)}
  <div class="flt"><label class="all"><input type="checkbox" id="all"><span id="allt">Vybrat vše v seznamu</span></label><span id="tf" class="tg" role="group" aria-label="Filtr podle tagu"></span></div>
  <div id="af" class="af" hidden><div role="group" aria-label="Doprava"><b>Doprava</b><span id="afc" class="tg"></span></div><div role="group" aria-label="Datum objednávky"><b>Datum</b><span id="afd" class="tg"></span><label>od <input type="date" id="fd1"></label><label>do <input type="date" id="fd2"></label></div><div role="group" aria-label="Platba"><b>Platba</b><span id="afp" class="tg"></span></div><button class="lnk" data-a="afx" id="afx">Zrušit tyto filtry</button></div>
  <div id="list"></div>
- <p class="smp">Produkty, SKU, EAN a ceny jsou z Hayashi.cz. Objednávky, zákazníci, adresy, pozice a zásoby jsou ukázkové.<button id="reset">Vrátit ukázku na začátek</button> <span id="ver">Verze 12 (18. 12. 2026)</span></p>
+ <p class="smp">Produkty, SKU, EAN a ceny jsou z Hayashi.cz. Objednávky, zákazníci, adresy, pozice a zásoby jsou ukázkové.<button id="reset">Vrátit ukázku na začátek</button> <span id="ver">Verze 13 (18. 12. 2026)</span></p>
 </main>
 
 <style>
@@ -482,7 +482,11 @@ function orders(){
 const prog=()=>{const[f,n]=tot(cur()),k=lines().filter(l=>l.f<l.need&&!l.sh).length;return `Sebráno ${f} z ${n} kusů`+(k?`, ${k>1&&k<5?'zbývají':'zbývá'} ${pl(k,'položka','položky','položek')}`:'')};
 const smile=`<svg viewBox="0 0 150 150" role="img" aria-label="Slavící smajlík"><g class="cf">${[[14,38,'#f58426',20],[30,14,'#1c8048',-30],[118,12,'#7338b0',35],[136,44,'#e0457b',-15],[8,78,'#2456b8',60],[142,84,'#f58426',10],[22,116,'#e0457b',-40],[130,120,'#1c8048',25]].map(([x,y,c,a])=>`<rect x="${x-5}" y="${y-3}" width="11" height="6" rx="1.5" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`).join('')}<circle cx="44" cy="8" r="4" fill="#ffd21f"/><circle cx="132" cy="64" r="4" fill="#2456b8"/><circle cx="14" cy="98" r="4" fill="#7338b0"/></g><g class="face"><circle cx="75" cy="88" r="45" fill="#ffd21f"/><path d="M34 106a45 45 0 0 0 85-8 48 48 0 0 1-85 8z" fill="#f2b80c"/><path d="M50 82q7-10 14 0M86 82q7-10 14 0" fill="none" stroke="#17181c" stroke-width="5" stroke-linecap="round"/><path d="M50 95h50c0 16-11 25-25 25S50 111 50 95z" fill="#17181c"/><path d="M60 113c4-6 26-6 30 0-4 5-9 7-15 7s-11-2-15-7z" fill="#e0457b"/><path d="M52 50L82 4l16 48c-14-9-32-10-46-2z" fill="#7338b0"/><path d="M62 35c9-5 20-5 29-1M70 22c5-3 12-3 17-1" stroke="#fff" stroke-width="5" fill="none"/><circle cx="82" cy="5" r="7" fill="#f58426"/></g></svg>`;
 // zvuky
-let AC;const tone=(...n)=>{try{AC??=new(window.AudioContext||webkitAudioContext)();AC.resume();n.forEach(([f,t,d,w='sine',v=.25])=>{const o=AC.createOscillator(),g=AC.createGain(),a=AC.currentTime+t;o.type=w;o.frequency.value=f;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.008);g.gain.setValueAtTime(v,a+d-.02);g.gain.linearRampToValueAtTime(0,a+d);o.connect(g).connect(AC.destination);o.start(a);o.stop(a+d)})}catch(e){}};
+// iPhone: 'playback' hraje i při ztlumeném zvonění; kontext se po zapnutí kamery může zastavit, proto se před každým zvukem obnoví
+let AC;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+const AX=()=>{if(AC&&(AC.state==='closed'||AC.state==='interrupted')){try{AC.close()}catch(e){}AC=null}return AC??=new(window.AudioContext||webkitAudioContext)()};
+const play=n=>{n.forEach(([f,t,d,w='sine',v=.25])=>{const o=AC.createOscillator(),g=AC.createGain(),a=AC.currentTime+.02+t;o.type=w;o.frequency.value=f;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.008);g.gain.setValueAtTime(v,a+d-.02);g.gain.linearRampToValueAtTime(0,a+d);o.connect(g).connect(AC.destination);o.start(a);o.stop(a+d)})};
+const tone=(...n)=>{try{const c=AX();if(c.state==='running')play(n);else c.resume().then(()=>play(n)).catch(()=>{})}catch(e){}};
 const SND={over:()=>tone([980,0,.12],[640,.15,.22]),ok:()=>tone([1900,0,.09]),full:()=>tone([1500,0,.08],[2250,.1,.14]),err:()=>tone([190,0,.2,'sawtooth',.3],[140,.25,.35,'sawtooth',.3]),win:()=>tone([784,0,.12],[988,.13,.12],[1175,.26,.12],[1568,.39,.4])};
 let jt,ft,mt;const jump=(id,block='end')=>setTimeout(()=>{if($(id)?.hidden)unsift();$(id)?.scrollIntoView({block,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 // položka je vyřízená: posun na další nevyřízenou, nakonec na dokončení
@@ -574,7 +578,9 @@ if(LV){LV.catalog(V.filter(x=>x.ean).map(x=>x.ean));LV.onUi=()=>{if(!$('cam').hi
   const p=pOf(t),l=p&&lines().find(x=>x.p===p),ok=l&&l.f<l.need;if(ok&&one)LV.paused=true;scanned(p,t);vib(ok);draw()};
  addEventListener('pagehide',()=>LV.stop())}
 // iPhone přehraje zvuk po skenu jen tehdy, když se zvuk odemkne prvním dotykem
-addEventListener('pointerup',()=>{try{AC??=new(window.AudioContext||webkitAudioContext)();AC.resume()}catch(e){}},true);
+const unlock=()=>{try{const c=AX();if(c.state!=='running')c.resume().catch(()=>{});const b=c.createBufferSource();b.buffer=c.createBuffer(1,1,22050);b.connect(c.destination);b.start(0)}catch(e){}};
+['touchend','pointerup','click','keydown'].forEach(e=>addEventListener(e,unlock,true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')AC.resume().catch(()=>{})});
 function strip(on){
  const pr=vw()===3,pk=pr||isOpen(),ro=!pr&&!!cpo(),B=document.body,pt=()=>parseFloat(getComputedStyle(B).paddingTop),h0=pt(),y=scrollY;
  $('cam').hidden=!on;B.classList.toggle('cam',on);B.classList.toggle('pick',pk);B.classList.toggle('say',pk&&!!said);
