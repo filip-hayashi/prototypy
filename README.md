@@ -1,5 +1,5 @@
 # prototypy
 
-Zkušební verze nástrojů. Repozitář je veřejný: nepatří sem katalog, objednávky, údaje zákazníků ani přístupové klíče.
+Zkušební verze nástrojů. Teď tu nic vystaveného není.
 
-- `skener/`: čtečka čárových kódů v prohlížeči telefonu
+Repozitář je veřejný: nepatří sem katalog, objednávky, údaje zákazníků ani přístupové klíče.
